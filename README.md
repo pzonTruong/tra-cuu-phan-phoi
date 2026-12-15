@@ -1,5 +1,9 @@
 # Tra cứu phân phối
 
+**[Tải TraCuuPhanPhoi.exe cho Windows 64-bit (v1.0.0)](https://github.com/pzonTruong/tra-cuu-phan-phoi/releases/download/v1.0.0/TraCuuPhanPhoi.exe)**
+
+Tải tệp về và nhấp đúp để mở. Không cần cài Python hay SciPy.
+
 Máy tính xác suất bằng tiếng Việt dành cho môn Xác suất Thống kê. Ứng dụng có bàn phím số, tra xác suất đuôi, tính xác suất trong một khoảng và hiển thị bảng phân vị.
 
 ## Chạy từ mã nguồn

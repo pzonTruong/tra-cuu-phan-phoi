@@ -1,0 +1,75 @@
+name: Build GUI on Arch Linux
+
+on:
+  push:
+    branches:
+      - build/arch-linux
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install build and display dependencies
+        run: |
+          source /etc/os-release
+          test "$ID" = arch
+          test "$(uname -m)" = x86_64
+          pacman -Syu --needed --noconfirm binutils git python python-pip tk \
+            xorg-server-xvfb xorg-xauth xdotool ttf-dejavu
+      - uses: actions/checkout@v4
+      - name: Build single-file executable
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: -r requirements.txt "pyinstaller>=6.22,<7"
+          .venv/bin/python -m PyInstaller --onefile --windowed --noupx --name TraCuuPhanPhoi tra_cuu_phan_phoi_gui.py
+          readelf -h dist/TraCuuPhanPhoi
+      - name: Check statistics and launch the packaged GUI
+        run: |
+          .venv/bin/python - <<'PY'
+          from math import isclose
+          from tra_cuu_phan_phoi_gui import evaluate, make_distribution
+
+          cases = [
+              ("7", [0, 1], "left", 2, 0.9772498680518208),
+              ("9", [9], "right", 3.279649, 0.00476730652),
+              ("10", [2], "right", 2, 0.3678794411714423),
+          ]
+          for key, parameters, operation, value, expected in cases:
+              distribution = make_distribution(key, parameters)
+              assert isclose(evaluate(distribution, False, operation, [value]), expected, rel_tol=1e-8)
+          PY
+          app="$PWD/dist/TraCuuPhanPhoi"
+          scratch="$(mktemp -d)"
+          export LC_ALL=C.UTF-8
+          xvfb-run -a bash -e -c '
+            cd "$1"
+            env -u PYTHONPATH -u PYTHONHOME "$2" > app.log 2>&1 &
+            app_pid=$!
+            cleanup() {
+              kill "$app_pid" 2>/dev/null || true
+              wait "$app_pid" 2>/dev/null || true
+              cat app.log
+            }
+            trap cleanup EXIT
+            window="$(timeout 40s xdotool search --sync --onlyvisible --name "Tra c.* ph.* ph.*" | head -n 1)"
+            test -n "$window"
+            xdotool getwindowname "$window"
+            kill -0 "$app_pid"
+          ' bash "$scratch" "$app"
+      - name: Archive the executable with its permissions
+        run: |
+          tar -C dist -czf TraCuuPhanPhoi-arch-linux-x86_64.tar.gz TraCuuPhanPhoi
+          tar -tvzf TraCuuPhanPhoi-arch-linux-x86_64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TraCuuPhanPhoi-arch-linux-x86_64
+          path: TraCuuPhanPhoi-arch-linux-x86_64.tar.gz
+          if-no-files-found: error

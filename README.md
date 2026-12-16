@@ -1,8 +1,8 @@
 # Tra cứu phân phối
 
-**[Tải TraCuuPhanPhoi.exe cho Windows 64-bit (v1.0.0)](https://github.com/pzonTruong/tra-cuu-phan-phoi/releases/download/v1.0.0/TraCuuPhanPhoi.exe)**
+**[Tải TraCuuPhanPhoi.exe cho Windows 64-bit (v1.0.0)](https://github.com/pzonTruong/tra-cuu-phan-phoi/releases/download/v1.0.0/TraCuuPhanPhoi.exe)** · **[Tải bản Arch Linux x86_64 (v1.0.0)](https://github.com/pzonTruong/tra-cuu-phan-phoi/releases/download/v1.0.0/TraCuuPhanPhoi-arch-linux-x86_64.tar.gz)**
 
-Tải tệp về và nhấp đúp để mở. Không cần cài Python hay SciPy.
+Trên Windows, nhấp đúp vào tệp `.exe`. Trên Arch Linux, giải nén gói `.tar.gz` rồi chạy `./TraCuuPhanPhoi`. Cả hai bản đều kèm Python và SciPy.
 
 Máy tính xác suất bằng tiếng Việt dành cho môn Xác suất Thống kê. Ứng dụng có bàn phím số, tra xác suất đuôi, tính xác suất trong một khoảng và hiển thị bảng phân vị.
 
